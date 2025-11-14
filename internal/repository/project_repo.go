@@ -24,7 +24,7 @@ func (r *ProjectRepository) Create(ctx context.Context, project *Project) (*Proj
 	err := r.pool.QueryRow(ctx, query, project.ClientOrgID, project.Name, project.Status).
 		Scan(&created.ProjectID, &created.Status, &created.CreatedAt)
 	if err != nil {
-		return nil, fmt.Errorf("project: create: %w", err)
+		return nil, fmt.Errorf("项目: 创建失败: %w", err)
 	}
 	created.ClientOrgID = project.ClientOrgID
 	created.Name = project.Name
@@ -40,7 +40,7 @@ func (r *ProjectRepository) GetByID(ctx context.Context, projectID string) (*Pro
 		if err == pgx.ErrNoRows {
 			return nil, nil
 		}
-		return nil, fmt.Errorf("project: get by id: %w", err)
+		return nil, fmt.Errorf("项目: 根据ID获取失败: %w", err)
 	}
 	return &p, nil
 }
@@ -50,7 +50,7 @@ func (r *ProjectRepository) ListByClientOrg(ctx context.Context, orgID string) (
               FROM projects WHERE client_org_id=$1 ORDER BY created_at DESC`
 	rows, err := r.pool.Query(ctx, query, orgID)
 	if err != nil {
-		return nil, fmt.Errorf("project: list: %w", err)
+		return nil, fmt.Errorf("项目: 列表获取失败: %w", err)
 	}
 	defer rows.Close()
 
@@ -58,7 +58,7 @@ func (r *ProjectRepository) ListByClientOrg(ctx context.Context, orgID string) (
 	for rows.Next() {
 		var p Project
 		if err := rows.Scan(&p.ProjectID, &p.ClientOrgID, &p.Name, &p.Status, &p.CreatedAt); err != nil {
-			return nil, fmt.Errorf("project: scan: %w", err)
+			return nil, fmt.Errorf("项目: 扫描失败: %w", err)
 		}
 		projects = append(projects, p)
 	}

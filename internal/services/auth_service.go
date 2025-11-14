@@ -12,8 +12,8 @@ import (
 	"github.com/Sorkai/apms/pkg/utils"
 )
 
-// ErrInvalidCredentials signals wrong username or password.
-var ErrInvalidCredentials = errors.New("invalid credentials")
+// ErrInvalidCredentials 表示用户名或密码错误
+var ErrInvalidCredentials = errors.New("用户名或密码错误")
 
 type AuthService struct {
 	userRepo *repository.UserRepository
@@ -31,7 +31,7 @@ func NewAuthService(userRepo *repository.UserRepository, orgRepo *repository.Org
 	}
 }
 
-// Login authenticates and returns JWT + metadata.
+// Login 验证用户身份并返回JWT令牌及元数据
 func (s *AuthService) Login(ctx context.Context, req models.AuthLoginRequest) (*models.AuthLoginResponse, error) {
 	user, err := s.userRepo.GetByUsername(ctx, req.Username)
 	if err != nil {
@@ -46,7 +46,7 @@ func (s *AuthService) Login(ctx context.Context, req models.AuthLoginRequest) (*
 		return nil, err
 	}
 	if org == nil {
-		return nil, fmt.Errorf("auth: organization not found")
+		return nil, fmt.Errorf("认证: 组织未找到")
 	}
 
 	ttl := s.ttl

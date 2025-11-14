@@ -24,7 +24,7 @@ func (r *ShipmentRepository) Create(ctx context.Context, shipment *Shipment) (*S
 	err := r.pool.QueryRow(ctx, query, shipment.OrderID, shipment.TargetTeamID).
 		Scan(&created.ShipmentID, &created.Status, &created.CreatedAt)
 	if err != nil {
-		return nil, fmt.Errorf("shipment: create: %w", err)
+		return nil, fmt.Errorf("发货: 创建失败: %w", err)
 	}
 	created.OrderID = shipment.OrderID
 	created.TargetTeamID = shipment.TargetTeamID
@@ -41,7 +41,7 @@ func (r *ShipmentRepository) GetByID(ctx context.Context, shipmentID string) (*S
 		if err == pgx.ErrNoRows {
 			return nil, nil
 		}
-		return nil, fmt.Errorf("shipment: get: %w", err)
+		return nil, fmt.Errorf("发货: 获取失败: %w", err)
 	}
 	return &s, nil
 }
@@ -51,7 +51,7 @@ func (r *ShipmentRepository) ListByOrderID(ctx context.Context, orderID string) 
               FROM shipments WHERE order_id=$1 ORDER BY created_at DESC`
 	rows, err := r.pool.Query(ctx, query, orderID)
 	if err != nil {
-		return nil, fmt.Errorf("shipment: list: %w", err)
+		return nil, fmt.Errorf("发货: 列表获取失败: %w", err)
 	}
 	defer rows.Close()
 
@@ -59,7 +59,7 @@ func (r *ShipmentRepository) ListByOrderID(ctx context.Context, orderID string) 
 	for rows.Next() {
 		var s Shipment
 		if err := rows.Scan(&s.ShipmentID, &s.OrderID, &s.TargetTeamID, &s.Status, &s.ShippedAt, &s.CreatedAt); err != nil {
-			return nil, fmt.Errorf("shipment: scan: %w", err)
+			return nil, fmt.Errorf("发货: 扫描失败: %w", err)
 		}
 		shipments = append(shipments, s)
 	}

@@ -9,30 +9,30 @@ import (
 	"github.com/xuri/excelize/v2"
 )
 
-// OrderItemRow represents one row parsed from the Excel upload.
+// OrderItemRow 表示今Excel上传中解析的一行
 type OrderItemRow struct {
 	PanelTypeID string
 	Quantity    int
 }
 
-// ParseOrderItemRows reads the first sheet and extracts panel_type_id + quantity pairs.
+// ParseOrderItemRows 读取第一个工作表并提取panel_type_id + quantity对
 func ParseOrderItemRows(reader io.Reader) ([]OrderItemRow, error) {
 	f, err := excelize.OpenReader(reader)
 	if err != nil {
-		return nil, fmt.Errorf("excel: open file: %w", err)
+		return nil, fmt.Errorf("Excel: 打开文件失败: %w", err)
 	}
 	defer func() { _ = f.Close() }()
 
 	sheet := f.GetSheetName(0)
 	rows, err := f.GetRows(sheet)
 	if err != nil {
-		return nil, fmt.Errorf("excel: get rows: %w", err)
+		return nil, fmt.Errorf("Excel: 获取行失败: %w", err)
 	}
 
 	var result []OrderItemRow
 	for idx, row := range rows {
 		if idx == 0 {
-			// Assume header row.
+			// 假设为表头行
 			continue
 		}
 		if len(row) < 2 {
@@ -45,7 +45,7 @@ func ParseOrderItemRows(reader io.Reader) ([]OrderItemRow, error) {
 		}
 		qty, err := strconv.Atoi(qtyStr)
 		if err != nil {
-			return nil, fmt.Errorf("excel: row %d quantity invalid: %w", idx+1, err)
+			return nil, fmt.Errorf("Excel: 第%d行数量无效: %w", idx+1, err)
 		}
 		result = append(result, OrderItemRow{PanelTypeID: panelTypeID, Quantity: qty})
 	}

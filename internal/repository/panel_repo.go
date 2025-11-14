@@ -31,7 +31,7 @@ func (r *PanelRepository) BulkCreatePanels(ctx context.Context, shipmentID, pane
 	for range panelIDs {
 		var p Panel
 		if err := br.QueryRow().Scan(&p.PanelID, &p.ShipmentID, &p.PanelTypeID, &p.Status); err != nil {
-			return nil, fmt.Errorf("panel: bulk create scan: %w", err)
+			return nil, fmt.Errorf("铝板: 批量创建扫描失败: %w", err)
 		}
 		panels = append(panels, p)
 	}
@@ -49,7 +49,7 @@ func (r *PanelRepository) GetByID(ctx context.Context, panelID string) (*Panel, 
 		if err == pgx.ErrNoRows {
 			return nil, nil
 		}
-		return nil, fmt.Errorf("panel: get: %w", err)
+		return nil, fmt.Errorf("铝板: 获取失败: %w", err)
 	}
 	return &p, nil
 }
@@ -66,7 +66,7 @@ func (r *PanelRepository) MarkReceived(ctx context.Context, panelID, userID stri
 		if err == pgx.ErrNoRows {
 			return nil, nil
 		}
-		return nil, fmt.Errorf("panel: mark received: %w", err)
+		return nil, fmt.Errorf("铝板: 标记签收失败: %w", err)
 	}
 	return &p, nil
 }
@@ -83,7 +83,7 @@ func (r *PanelRepository) MarkInstalled(ctx context.Context, panelID, userID str
 		if err == pgx.ErrNoRows {
 			return nil, nil
 		}
-		return nil, fmt.Errorf("panel: mark installed: %w", err)
+		return nil, fmt.Errorf("铝板: 标记安装失败: %w", err)
 	}
 	return &p, nil
 }

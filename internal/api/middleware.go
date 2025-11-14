@@ -10,19 +10,19 @@ import (
 	"github.com/Sorkai/apms/pkg/utils"
 )
 
-// AuthMiddleware validates JWT tokens and exposes claims to downstream handlers.
+// AuthMiddleware 验证JWT令牌并向下游处理器暴露声明信息
 func AuthMiddleware(secret string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		header := c.GetHeader("Authorization")
 		if header == "" || !strings.HasPrefix(strings.ToLower(header), "bearer ") {
-			utils.JSONError(c, http.StatusUnauthorized, "missing token")
+			utils.JSONError(c, http.StatusUnauthorized, "缺少令牌")
 			c.Abort()
 			return
 		}
 		token := strings.TrimSpace(header[7:])
 		claims, err := auth.ParseToken(secret, token)
 		if err != nil {
-			utils.JSONError(c, http.StatusUnauthorized, "invalid token")
+			utils.JSONError(c, http.StatusUnauthorized, "无效令牌")
 			c.Abort()
 			return
 		}

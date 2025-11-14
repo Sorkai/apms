@@ -24,7 +24,7 @@ func (r *OrganizationRepository) Create(ctx context.Context, org *Organization) 
 	err := r.pool.QueryRow(ctx, query, org.Name, org.Type, org.ParentOrgID).
 		Scan(&created.OrgID, &created.CreatedAt)
 	if err != nil {
-		return nil, fmt.Errorf("organization: insert: %w", err)
+		return nil, fmt.Errorf("组织: 插入失败: %w", err)
 	}
 	created.Name = org.Name
 	created.Type = org.Type
@@ -41,7 +41,7 @@ func (r *OrganizationRepository) GetByID(ctx context.Context, orgID string) (*Or
 		if err == pgx.ErrNoRows {
 			return nil, nil
 		}
-		return nil, fmt.Errorf("organization: get by id: %w", err)
+		return nil, fmt.Errorf("组织: 根据ID获取失败: %w", err)
 	}
 	return &org, nil
 }
@@ -53,7 +53,7 @@ func (r *OrganizationRepository) GetType(ctx context.Context, orgID string) (str
 		if err == pgx.ErrNoRows {
 			return "", nil
 		}
-		return "", fmt.Errorf("organization: get type: %w", err)
+		return "", fmt.Errorf("组织: 获取类型失败: %w", err)
 	}
 	return orgType, nil
 }

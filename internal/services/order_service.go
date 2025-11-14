@@ -99,7 +99,7 @@ func (s *OrderService) UploadOrderItems(ctx context.Context, requesterOrgID stri
 		return nil, err
 	}
 	if len(rows) == 0 {
-		return nil, fmt.Errorf("no rows to import")
+		return nil, fmt.Errorf("没有可导入的行")
 	}
 
 	tx, err := s.orderRepo.BeginTx(ctx)
@@ -134,7 +134,7 @@ func (s *OrderService) UploadOrderItems(ctx context.Context, requesterOrgID stri
 		})
 	}
 	return &models.OrderItemsUploadResponse{
-		Message:       fmt.Sprintf("Imported %d items", len(respItems)),
+		Message:       fmt.Sprintf("已导入 %d 个条目", len(respItems)),
 		ImportedItems: respItems,
 	}, nil
 }

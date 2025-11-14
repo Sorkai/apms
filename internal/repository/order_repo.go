@@ -28,7 +28,7 @@ func (r *OrderRepository) Create(ctx context.Context, order *Order) (*Order, err
 	err := r.pool.QueryRow(ctx, query, order.OrderID, order.ProjectID, order.SupplierOrgID, order.CreatedBy).
 		Scan(&created.Status, &created.CreatedAt)
 	if err != nil {
-		return nil, fmt.Errorf("order: create: %w", err)
+		return nil, fmt.Errorf("订单: 创建失败: %w", err)
 	}
 	created.OrderID = order.OrderID
 	created.ProjectID = order.ProjectID
@@ -47,7 +47,7 @@ func (r *OrderRepository) GetByID(ctx context.Context, orderID string) (*Order, 
 		if err == pgx.ErrNoRows {
 			return nil, nil
 		}
-		return nil, fmt.Errorf("order: get by id: %w", err)
+		return nil, fmt.Errorf("订单: 根据ID获取失败: %w", err)
 	}
 	return &ord, nil
 }
@@ -60,7 +60,7 @@ func (r *OrderRepository) ListByClientOrg(ctx context.Context, clientOrgID strin
               ORDER BY o.created_at DESC`
 	rows, err := r.pool.Query(ctx, query, clientOrgID)
 	if err != nil {
-		return nil, fmt.Errorf("order: list client: %w", err)
+		return nil, fmt.Errorf("订单: 客户列表获取失败: %w", err)
 	}
 	defer rows.Close()
 
@@ -68,7 +68,7 @@ func (r *OrderRepository) ListByClientOrg(ctx context.Context, clientOrgID strin
 	for rows.Next() {
 		var o Order
 		if err := rows.Scan(&o.OrderID, &o.ProjectID, &o.SupplierOrgID, &o.CreatedBy, &o.Status, &o.CreatedAt); err != nil {
-			return nil, fmt.Errorf("order: scan client: %w", err)
+			return nil, fmt.Errorf("订单: 客户扫描失败: %w", err)
 		}
 		orders = append(orders, o)
 	}
@@ -80,7 +80,7 @@ func (r *OrderRepository) ListBySupplierOrg(ctx context.Context, supplierOrgID s
               FROM orders WHERE supplier_org_id=$1 ORDER BY created_at DESC`
 	rows, err := r.pool.Query(ctx, query, supplierOrgID)
 	if err != nil {
-		return nil, fmt.Errorf("order: list supplier: %w", err)
+		return nil, fmt.Errorf("订单: 供应商列表获取失败: %w", err)
 	}
 	defer rows.Close()
 
@@ -88,7 +88,7 @@ func (r *OrderRepository) ListBySupplierOrg(ctx context.Context, supplierOrgID s
 	for rows.Next() {
 		var o Order
 		if err := rows.Scan(&o.OrderID, &o.ProjectID, &o.SupplierOrgID, &o.CreatedBy, &o.Status, &o.CreatedAt); err != nil {
-			return nil, fmt.Errorf("order: scan supplier: %w", err)
+			return nil, fmt.Errorf("订单: 供应商扫描失败: %w", err)
 		}
 		orders = append(orders, o)
 	}
@@ -100,7 +100,7 @@ func (r *OrderRepository) UpsertPanelType(ctx context.Context, tx pgx.Tx, panelT
 			  VALUES ($1, $2)
 			  ON CONFLICT (panel_type_id) DO NOTHING`
 	if _, err := tx.Exec(ctx, query, panelTypeID, name); err != nil {
-		return fmt.Errorf("order: upsert panel type: %w", err)
+		return fmt.Errorf("订单: 插入铝板类型失败: %w", err)
 	}
 	return nil
 }
@@ -114,7 +114,7 @@ func (r *OrderRepository) InsertOrderItems(ctx context.Context, tx pgx.Tx, order
 	for _, item := range items {
 		var id string
 		if err := tx.QueryRow(ctx, query, orderID, item.PanelTypeID, item.Quantity).Scan(&id); err != nil {
-			return nil, fmt.Errorf("order: insert order item: %w", err)
+			return nil, fmt.Errorf("订单: 插入订单项失败: %w", err)
 		}
 		result = append(result, OrderItem{
 			OrderItemID: id,
@@ -145,7 +145,7 @@ func (r *OrderRepository) GetStatusSummary(ctx context.Context, orderID string) 
               GROUP BY s.shipment_id`
 	rows, err := r.pool.Query(ctx, query, orderID)
 	if err != nil {
-		return nil, fmt.Errorf("order: status summary: %w", err)
+		return nil, fmt.Errorf("订单: 状态汇总失败: %w", err)
 	}
 	defer rows.Close()
 
@@ -153,7 +153,7 @@ func (r *OrderRepository) GetStatusSummary(ctx context.Context, orderID string) 
 	for rows.Next() {
 		var row ShipmentStatusRow
 		if err := rows.Scan(&row.ShipmentID, &row.Status, &row.TotalPanels, &row.ReceivedCount, &row.InstalledCount); err != nil {
-			return nil, fmt.Errorf("order: scan summary: %w", err)
+			return nil, fmt.Errorf("订单: 汇总扫描失败: %w", err)
 		}
 		result = append(result, row)
 	}

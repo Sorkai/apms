@@ -21,17 +21,17 @@ func writeServiceError(c *gin.Context, err error) bool {
 	switch {
 	case errors.Is(err, services.ErrForbidden):
 		status = http.StatusForbidden
-		msg = "forbidden"
+		msg = "禁止访问"
 	case errors.Is(err, services.ErrNotFound):
 		status = http.StatusNotFound
-		msg = "resource not found"
+		msg = "未找到资源"
 	case errors.Is(err, services.ErrInvalidState):
 		status = http.StatusBadRequest
 	case errors.Is(err, services.ErrConflict):
 		status = http.StatusConflict
 	case errors.Is(err, services.ErrInvalidCredentials):
 		status = http.StatusUnauthorized
-		msg = "invalid credentials"
+		msg = "用户名或密码错误"
 	}
 
 	utils.JSONError(c, status, msg)

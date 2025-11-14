@@ -2,7 +2,7 @@ package utils
 
 import "golang.org/x/crypto/bcrypt"
 
-// HashPassword creates a bcrypt hash.
+// HashPassword 创建bcrypt哈希值
 func HashPassword(plain string) (string, error) {
 	bytes, err := bcrypt.GenerateFromPassword([]byte(plain), bcrypt.DefaultCost)
 	if err != nil {
@@ -11,7 +11,7 @@ func HashPassword(plain string) (string, error) {
 	return string(bytes), nil
 }
 
-// CheckPassword compares a bcrypt hash with a plaintext password.
+// CheckPassword 比较bcrypt哈希值与明文密码
 func CheckPassword(hash, plain string) bool {
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(plain)) == nil
 }

@@ -23,16 +23,16 @@ func main() {
 
 	cfg, err := config.Load("")
 	if err != nil {
-		log.Fatalf("load config: %v", err)
+		log.Fatalf("加载配置失败: %v", err)
 	}
 
 	pool, err := database.NewPool(ctx, cfg)
 	if err != nil {
-		log.Fatalf("connect database: %v", err)
+		log.Fatalf("连接数据库失败: %v", err)
 	}
 	defer database.ClosePool(pool)
 
-	// Repositories
+	// 数据仓库层
 	userRepo := repository.NewUserRepository(pool)
 	orgRepo := repository.NewOrganizationRepository(pool)
 	projectRepo := repository.NewProjectRepository(pool)
@@ -40,7 +40,7 @@ func main() {
 	shipmentRepo := repository.NewShipmentRepository(pool)
 	panelRepo := repository.NewPanelRepository(pool)
 
-	// Services
+	// 服务层
 	authService := services.NewAuthService(userRepo, orgRepo, cfg.JWTSecret, cfg.TokenTTL)
 	projectService := services.NewProjectService(projectRepo)
 	orderService := services.NewOrderService(orderRepo, projectRepo)
@@ -48,7 +48,7 @@ func main() {
 	scanService := services.NewScanService(panelRepo, shipmentRepo)
 	adminService := services.NewAdminService(orgRepo, userRepo)
 
-	// Handlers
+	// 处理器层
 	authHandler := handlers.NewAuthHandler(authService)
 	projectHandler := handlers.NewProjectHandler(projectService)
 	orderHandler := handlers.NewOrderHandler(orderService)
@@ -73,7 +73,7 @@ func main() {
 
 	go func() {
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			log.Fatalf("server error: %v", err)
+			log.Fatalf("服务器错误: %v", err)
 		}
 	}()
 
@@ -81,6 +81,6 @@ func main() {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if err := srv.Shutdown(shutdownCtx); err != nil {
-		log.Printf("graceful shutdown failed: %v", err)
+		log.Printf("优雅关闭失败: %v", err)
 	}
 }

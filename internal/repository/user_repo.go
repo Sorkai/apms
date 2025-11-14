@@ -26,7 +26,7 @@ func (r *UserRepository) GetByUsername(ctx context.Context, username string) (*U
 		if err == pgx.ErrNoRows {
 			return nil, nil
 		}
-		return nil, fmt.Errorf("user: get by username: %w", err)
+		return nil, fmt.Errorf("用户: 根据用户名获取失败: %w", err)
 	}
 	return &user, nil
 }
@@ -39,7 +39,7 @@ func (r *UserRepository) Create(ctx context.Context, user *User) (*User, error) 
 	err := r.pool.QueryRow(ctx, query, user.OrgID, user.Username, user.PasswordHash, user.Role).
 		Scan(&created.UserID, &created.CreatedAt)
 	if err != nil {
-		return nil, fmt.Errorf("user: create: %w", err)
+		return nil, fmt.Errorf("用户: 创建失败: %w", err)
 	}
 	created.OrgID = user.OrgID
 	created.Username = user.Username

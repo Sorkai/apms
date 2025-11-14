@@ -71,7 +71,7 @@ func (s *ShipmentService) GeneratePanels(ctx context.Context, requesterOrgID str
 
 	panelIDs := generatePanelIDs(req.PanelIDPrefix, req.Quantity)
 	if len(panelIDs) == 0 {
-		return nil, fmt.Errorf("no panels generated")
+		return nil, fmt.Errorf("未生成铝板")
 	}
 	if _, err := s.panelRepo.BulkCreatePanels(ctx, req.ShipmentID, req.PanelTypeID, panelIDs); err != nil {
 		return nil, err
